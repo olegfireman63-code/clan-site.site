@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель | Вход</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #eef5ff;
+        }
+
+        /* Форма входа */
+        .login-container {
+            background: rgba(17, 22, 31, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 420px;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .login-container h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #7aa2f7, #bb9aff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+        }
+
+        .login-container .sub {
+            text-align: center;
+            color: #8492b0;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #b3ccff;
+        }
+
+        input {
+            width: 100%;
+            background: #1e2538;
+            border: 1px solid #2f3b5c;
+            padding: 12px 16px;
+            border-radius: 20px;
+            color: white;
+            font-size: 1rem;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #5f8bff;
+            box-shadow: 0 0 0 2px rgba(95, 139, 255, 0.3);
+        }
+
+        button {
+            width: 100%;
+            background: #3b6eff;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            background: #2d5be0;
+            transform: scale(1.02);
+        }
+
+        .error {
+            background: rgba(220, 50, 80, 0.2);
+            border: 1px solid #dc3250;
+            color: #ff8a9f;
+            padding: 10px;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .hint {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.75rem;
+            color: #5d6f92;
+        }
+
+        /* Основной админ-интерфейс (скрыт до входа) */
+        .admin-panel {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Форма входа -->
+<div id="loginForm" class="login-container">
+    <h1>🛡️ Админ-панель</h1>
+    <div class="sub">Введите данные для доступа</div>
+    
+    <div id="loginError" class="error" style="display: none;">❌ Неверный логин или пароль</div>
+    
+    <div class="form-group">
+        <label>👤 Логин</label>
+        <input type="text" id="username" placeholder="admin" autocomplete="off">
+    </div>
+    
+    <div class="form-group">
+        <label>🔒 Пароль</label>
+        <input type="password" id="password" placeholder="••••••">
+    </div>
+    
+    <button id="loginBtn">Войти в админку</button>
+    <div class="hint">
+        💡 По умолчанию: логин <strong>admin</strong> / пароль <strong>clan2024</strong><br>
+        Смените пароль в настройках после входа!
+    </div>
+</div>
+
+<!-- Основной интерфейс админки (появляется после входа) -->
+<div id="adminPanel" class="admin-panel">
+    <div class="admin-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
+            <h1>🛡️ Админ-панель клана</h1>
+            <button id="logoutBtn" style="width: auto; background: #4a2f3f; padding: 8px 20px;">🚪 Выйти</button>
+        </div>
+        <p style="margin-bottom: 2rem; color: #8492b0;">Полное управление: название, блоки, футер, кнопки</p>
+
+        <!-- Блок 1: Основные настройки -->
+        <div class="section">
+            <h2>🏷️ Основные настройки</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Название клана (HTML)</label>
+                    <input type="text" id="clanNameInput" placeholder="⚡ DARK LEGION ⚡">
+                </div>
+                <div class="form-group">
+                    <label>Слоган</label>
+                    <input type="text" id="taglineInput" placeholder="| Элитное сообщество |">
+                </div>
+                <div class="form-group">
+                    <label>Telegram создателя</label>
+                    <input type="text" id="creatorInput" placeholder="@username">
+                </div>
+            </div>
+            <div class="flex-btns">
+                <button class="primary" id="saveBasicBtn">💾 Сохранить основные</button>
+            </div>
+        </div>
+
+        <!-- Блок 2: Управление блоками (карточками) -->
+        <div class="section">
+            <h2>📦 Управление блоками (карточками)</h2>
+            <button class="success" id="addCardBtn">➕ Добавить новый блок</button>
+            <div id="cardsList" class="cards-list" style="margin-top: 1.5rem;"></div>
+        </div>
+
+        <!-- Блок 3: Настройка футера -->
+        <div class="section">
+            <h2>📄 Футер (нижняя часть сайта)</h2>
+            <div class="form-group">
+                <label>Текст футера (можно использовать HTML)</label>
+                <textarea id="footerInput" rows="3" placeholder="© DARK LEGION — вместе сильнее | Версия 1.0 | &lt;a href='admin.html'&gt;Админ-панель&lt;/a&gt;"></textarea>
+                <small>Пример: © Название клана | Версия 2.0 | Контакты</small>
+            </div>
+            <button class="primary" id="saveFooterBtn">💾 Сохранить футер</button>
+            <div class="preview-area">
+                <strong>🔍 Предпросмотр футера:</strong><br>
+                <div id="footerPreview"></div>
+            </div>
+        </div>
+
+        <!-- Блок 4: Настройки безопасности -->
+        <div class="section">
+            <h2>🔐 Настройки безопасности</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Изменить логин</label>
+                    <input type="text" id="newUsername" placeholder="Новый логин">
+                </div>
+                <div class="form-group">
+                    <label>Изменить пароль</label>
+                    <input type="password" id="newPassword" placeholder="Новый пароль">
+                </div>
+            </div>
+            <div class="flex-btns">
+                <button id="changeCredentialsBtn" class="warning">🔄 Сменить логин/пароль</button>
+            </div>
+            <div class="preview-area" style="margin-top: 1rem;">
+                <strong>⚠️ Внимание!</strong> После смены данных сессия сохранится, но при следующем входе используйте новые данные.
+            </div>
+        </div>
+
+        <!-- Блок 5: Бэкап и восстановление -->
+        <div class="section">
+            <h2>💾 Бэкап и восстановление</h2>
+            <div class="flex-btns">
+                <button id="exportAllBtn">📦 Экспорт всех настроек</button>
+                <button id="importBtn">📂 Импорт (выбрать файл)</button>
+                <input type="file" id="importFile" style="display: none;" accept=".json">
+                <button id="resetAllBtn" class="warning">🔄 Сбросить всё к стандарту</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Стили для админ-панели (переиспользованные) */
+    .admin-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    .section {
+        background: #11161f;
+        border-radius: 32px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid #2a3550;
+    }
+    h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+        color: #b3ccff;
+        border-left: 4px solid #3b6eff;
+        padding-left: 1rem;
+    }
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #b3ccff;
+    }
+    input, textarea {
+        width: 100%;
+        background: #1e2538;
+        border: 1px solid #2f3b5c;
+        padding: 12px 16px;
+        border-radius: 20px;
+        color: white;
+        font-size: 1rem;
+        font-family: inherit;
+    }
+    textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+    input:focus, textarea:focus {
+        outline: none;
+        border-color: #5f8bff;
+        box-shadow: 0 0 0 2px rgba(95, 139, 255, 0.3);
+    }
+    button {
+        background: #2b3b6e;
+        border: none;
+        color: white;
+        font-weight: bold;
+        padding: 10px 20px;
+        border-radius: 40px;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-right: 10px;
+        margin-top: 10px;
+    }
+    button.primary {
+        background: #3b6eff;
+    }
+    button.primary:hover {
+        background: #2d5be0;
+        transform: scale(1.02);
+    }
+    button.success {
+        background: #2a6b4e;
+    }
+    button.warning {
+        background: #8a6e2a;
+    }
+    button.danger {
+        background: #8b3a5a;
+    }
+    button:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+    }
+    .cards-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .card-item {
+        background: #0f1320;
+        border-radius: 20px;
+        padding: 1.5rem;
+        border-left: 4px solid #3b6eff;
+    }
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+    }
+    .card-title {
+        font-size: 1.3rem;
+        font-weight: bold;
+    }
+    .card-buttons {
+        display: flex;
+        gap: 10px;
+    }
+    .preview-area {
+        background: #0a0e18;
+        border-radius: 20px;
+        padding: 1rem;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+    .flex-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 1rem;
+    }
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    @media (max-width: 768px) {
+        .grid-2 { grid-template-columns: 1fr; }
+        .admin-container { padding: 1rem; }
+        .section { padding: 1.5rem; }
+    }
+</style>
+
+<script>
+    // ========== СИСТЕМА АУТЕНТИФИКАЦИИ ==========
+    // Ключи для хранения учетных данных
+    const STORAGE_KEY = 'clan_admin_credentials';
+    const SESSION_KEY = 'admin_logged_in';
+    
+    // Учетные данные по умолчанию
+    const DEFAULT_CREDENTIALS = {
+        username: 'admin',
+        password: 'clan2024'
+    };
+    
+    // Инициализация учетных данных (если нет сохраненных)
+    function initCredentials() {
+        if (!localStorage.getItem(STORAGE_KEY)) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_CREDENTIALS));
+        }
+    }
+    
+    // Проверка входа
+    function checkAuth() {
+        return sessionStorage.getItem(SESSION_KEY) === 'true';
+    }
+    
+    // Выход
+    function logout() {
+        sessionStorage.removeItem(SESSION_KEY);
+        showLoginForm();
+    }
+    
+    // Вход
+    function login(username, password) {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        const creds = stored ? JSON.parse(stored) : DEFAULT_CREDENTIALS;
+        
+        if (username === creds.username && password === creds.password) {
+            sessionStorage.setItem(SESSION_KEY, 'true');
+            showAdminPanel();
+            return true;
+        }
+        return false;
+    }
+    
+    // Смена учетных данных
+    function changeCredentials(newUsername, newPassword) {
+        if (!newUsername || !newPassword) {
+            alert('❌ Заполните оба поля: логин и пароль');
+            return false;
+        }
+        if (newPassword.length < 4) {
+            alert('❌ Пароль должен быть минимум 4 символа');
+            return false;
+        }
+        
+        const newCreds = {
+            username: newUsername,
+            password: newPassword
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newCreds));
+        alert('✅ Логин и пароль успешно изменены!\nНовые данные: ' + newUsername + ' / ' + newPassword);
+        
+        // Очищаем поля
+        document.getElementById('newUsername').value = '';
+        document.getElementById('newPassword').value = '';
+        return true;
+    }
+    
+    // Показать форму входа
+    function showLoginForm() {
+        document.getElementById('loginForm').style.display = 'block';
+        document.getElementById('adminPanel').style.display = 'none';
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('loginError').style.display = 'none';
+    }
+    
+    // Показать админ-панель
+    function showAdminPanel() {
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        loadAllData(); // Загружаем все данные
+    }
+    
+    // ========== ОСТАЛЬНАЯ ЛОГИКА АДМИНКИ ==========
+    let currentCards = [];
+    
+    function loadCards() {
+        const saved = localStorage.getItem('clan_cards');
+        if (saved) {
+            currentCards = JSON.parse(saved);
+        } else {
+            currentCards = [
+                {
+                    id: 'card_1',
+                    title: '👤 Создатель',
+                    content: 'Лидер и основатель клана. По всем вопросам — в личные сообщения.',
+                    buttonText: '📩 Написать создателю →',
+                    buttonLink: 'https://t.me/LAFIX_noone_LafYaf2x',
+                    buttonVisible: true
+                },
+                {
+                    id: 'card_2',
+                    title: '💬 Чат клана',
+                    content: 'Общение, кооперация, обсуждение тактик и просто приятная атмосфера.',
+                    buttonText: '💬 Вступить в чат → Telegram Group',
+                    buttonLink: 'https://t.me/+sm7bhU5XPSNkYzgy',
+                    buttonVisible: true
+                },
+                {
+                    id: 'card_3',
+                    title: '📢 Новости клана',
+                    content: '<p>🏆 Еженедельные турниры каждый вторник.</p><p>🎮 Набор активных игроков.</p><p>✨ Поддержка и взаимопомощь 24/7.</p>',
+                    buttonText: '',
+                    buttonLink: '',
+                    buttonVisible: false
+                }
+            ];
+        }
+        renderCardsList();
+    }
+    
+    function renderCardsList() {
+        const container = document.getElementById('cardsList');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        currentCards.forEach((card, index) => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card-item';
+            cardDiv.innerHTML = `
+                <div class="card-header">
+                    <span class="card-title">📌 ${escapeHtml(card.title.substring(0, 50))}</span>
+                    <div class="card-buttons">
+                        <button class="warning" onclick="editCard(${index})">✏️ Редактировать</button>
+                        <button class="danger" onclick="deleteCard(${index})">🗑️ Удалить</button>
+                    </div>
+                </div>
+                <div class="preview-area">
+                    <strong>Содержание:</strong> ${card.content.substring(0, 100)}${card.content.length > 100 ? '...' : ''}<br>
+                    ${card.buttonVisible ? `🔘 Кнопка: ${card.buttonText} → ${card.buttonLink}` : '🔘 Без кнопки'}
+                </div>
+            `;
+            container.appendChild(cardDiv);
+        });
+        
+        if (currentCards.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#6b7a99;">Нет блоков. Нажмите "Добавить блок"</p>';
+        }
+        saveCardsToStorage();
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    window.editCard = function(index) {
+        const card = currentCards[index];
+        const newTitle = prompt('Введите заголовок блока:', card.title);
+        if (newTitle !== null) card.title = newTitle;
+        
+        const newContent = prompt('Введите содержимое блока (можно HTML):', card.content);
+        if (newContent !== null) card.content = newContent;
+        
+        const hasButton = confirm('Добавить кнопку в блок? (OK - да, Отмена - нет)');
+        card.buttonVisible = hasButton;
+        
+        if (hasButton) {
+            const btnText = prompt('Текст кнопки:', card.buttonText || 'Нажми');
+            if (btnText !== null) card.buttonText = btnText;
+            const btnLink = prompt('Ссылка кнопки:', card.buttonLink || 'https://');
+            if (btnLink !== null) card.buttonLink = btnLink;
+        } else {
+            card.buttonText = '';
+            card.buttonLink = '';
+        }
+        
+        renderCardsList();
+    };
+    
+    window.deleteCard = function(index) {
+        if (confirm('Удалить этот блок?')) {
+            currentCards.splice(index, 1);
+            renderCardsList();
+        }
+    };
+    
+    function addNewCard() {
+        const newCard = {
+            id: 'card_' + Date.now(),
+            title: 'Новый блок',
+            content: 'Текст вашего блока. Можно использовать <b>HTML</b>.',
+            buttonText: 'Узнать больше',
+            buttonLink: 'https://t.me/',
+            buttonVisible: true
+        };
+        currentCards.push(newCard);
+        renderCardsList();
+    }
+    
+    function saveCardsToStorage() {
+        localStorage.setItem('clan_cards', JSON.stringify(currentCards));
+        window.dispatchEvent(new StorageEvent('storage', { key: 'clan_cards', newValue: JSON.stringify(currentCards) }));
+        showNotification('Блоки сохранены!');
+    }
+    
+    function loadBasicSettings() {
+        document.getElementById('clanNameInput').value = localStorage.getItem('clan_name') || '⚡ DARK LEGION ⚡';
+        document.getElementById('taglineInput').value = localStorage.getItem('clan_tagline') || '| Элитное сообщество | Тактика | Дружба | Победы |';
+        document.getElementById('creatorInput').value = localStorage.getItem('clan_creator') || '@LAFIX_noone_LafYaf2x';
+    }
+    
+    function saveBasicSettings() {
+        localStorage.setItem('clan_name', document.getElementById('clanNameInput').value);
+        localStorage.setItem('clan_tagline', document.getElementById('taglineInput').value);
+        localStorage.setItem('clan_creator', document.getElementById('creatorInput').value);
+        window.dispatchEvent(new StorageEvent('storage', { key: 'clan_name' }));
+        showNotification('Основные настройки сохранены!');
+    }
+    
+    function loadFooter() {
+        const footer = localStorage.getItem('clan_footer');
+        if (footer) {
+            document.getElementById('footerInput').value = footer;
+        } else {
+            document.getElementById('footerInput').value = '© DARK LEGION — вместе сильнее | Версия 1.0 | <a href="admin.html">Админ-панель</a>';
+        }
+        updateFooterPreview();
+    }
+    
+    function updateFooterPreview() {
+        const preview = document.getElementById('footerPreview');
+        if (preview) {
+            preview.innerHTML = document.getElementById('footerInput').value;
+        }
+    }
+    
+    function saveFooter() {
+        const footerText = document.getElementById('footerInput').value;
+        localStorage.setItem('clan_footer', footerText);
+        window.dispatchEvent(new StorageEvent('storage', { key: 'clan_footer' }));
+        showNotification('Футер сохранён!');
+        updateFooterPreview();
+    }
+    
+    function exportAll() {
+        const data = {
+            clan_name: localStorage.getItem('clan_name'),
+            clan_tagline: localStorage.getItem('clan_tagline'),
+            clan_creator: localStorage.getItem('clan_creator'),
+            clan_cards: localStorage.getItem('clan_cards'),
+            clan_footer: localStorage.getItem('clan_footer')
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'clan_full_backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showNotification('Экспорт создан!');
+    }
+    
+    function importFromFile(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (data.clan_name) localStorage.setItem('clan_name', data.clan_name);
+                if (data.clan_tagline) localStorage.setItem('clan_tagline', data.clan_tagline);
+                if (data.clan_creator) localStorage.setItem('clan_creator', data.clan_creator);
+                if (data.clan_cards) localStorage.setItem('clan_cards', data.clan_cards);
+                if (data.clan_footer) localStorage.setItem('clan_footer', data.clan_footer);
+                
+                loadBasicSettings();
+                loadCards();
+                loadFooter();
+                showNotification('Импорт выполнен! Сайт обновлён.');
+                window.dispatchEvent(new StorageEvent('storage', {}));
+            } catch(err) {
+                alert('Ошибка: неверный JSON файл');
+            }
+        };
+        reader.readAsText(file);
+    }
+    
+    function resetAllToDefault() {
+        if (confirm('ВНИМАНИЕ! Это удалит все ваши настройки и вернёт стандартные блоки. Продолжить?')) {
+            localStorage.removeItem('clan_name');
+            localStorage.removeItem('clan_tagline');
+            localStorage.removeItem('clan_creator');
+            localStorage.removeItem('clan_cards');
+            localStorage.removeItem('clan_footer');
+            
+            loadBasicSettings();
+            loadCards();
+            loadFooter();
+            showNotification('Все сброшено к стандарту!');
+            window.dispatchEvent(new StorageEvent('storage', {}));
+        }
+    }
+    
+    function showNotification(msg) {
+        const notif = document.createElement('div');
+        notif.innerText = '✅ ' + msg;
+        notif.style.position = 'fixed';
+        notif.style.bottom = '20px';
+        notif.style.right = '20px';
+        notif.style.background = '#1f3a3f';
+        notif.style.padding = '12px 24px';
+        notif.style.borderRadius = '40px';
+        notif.style.zIndex = '9999';
+        notif.style.border = '1px solid #4affb5';
+        notif.style.fontWeight = 'bold';
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 2500);
+    }
+    
+    function loadAllData() {
+        loadBasicSettings();
+        loadCards();
+        loadFooter();
+    }
+    
+    // ========== ИНИЦИАЛИЗАЦИЯ ==========
+    function init() {
+        initCredentials();
+        
+        // Обработчики для входа
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (login(username, password)) {
+                // Успешный вход
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+        
+        // Обработка Enter на полях ввода
+        const handleEnter = (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('loginBtn').click();
+            }
+        };
+        document.getElementById('username').addEventListener('keypress', handleEnter);
+        document.getElementById('password').addEventListener('keypress', handleEnter);
+        
+        // Выход
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        
+        // Кнопки админки
+        document.getElementById('addCardBtn')?.addEventListener('click', addNewCard);
+        document.getElementById('saveBasicBtn')?.addEventListener('click', saveBasicSettings);
+        document.getElementById('saveFooterBtn')?.addEventListener('click', saveFooter);
+        document.getElementById('exportAllBtn')?.addEventListener('click', exportAll);
+        document.getElementById('resetAllBtn')?.addEventListener('click', resetAllToDefault);
+        document.getElementById('changeCredentialsBtn')?.addEventListener('click', () => {
+            const newUser = document.getElementById('newUsername').value;
+            const newPass = document.getElementById('newPassword').value;
+            changeCredentials(newUser, newPass);
+        });
+        document.getElementById('importBtn')?.addEventListener('click', () => {
+            document.getElementById('importFile').click();
+        });
+        document.getElementById('importFile')?.addEventListener('change', (e) => {
+            if (e.target.files[0]) importFromFile(e.target.files[0]);
+            e.target.value = '';
+        });
+        document.getElementById('footerInput')?.addEventListener('input', updateFooterPreview);
+        
+        // Проверяем, есть ли активная сессия
+        if (checkAuth()) {
+            showAdminPanel();
+        } else {
+            showLoginForm();
+        }
+    }
+    
+    // Запускаем всё после загрузки страницы
+    window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
